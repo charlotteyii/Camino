@@ -2,7 +2,12 @@
 <html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Camino 西文" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2E7D5B" />
   <title>朝聖之路 162日西班牙文｜León → Santiago de Compostela</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -31,7 +36,14 @@
     };
   </script>
   <style>
-    html, body { background-color: #FAF7F2; color: #1F2937; overflow-x: hidden; }
+    html, body { background-color: #FAF7F2; color: #1F2937; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+    button, a, select, input { touch-action: manipulation; }
+    .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .speaking-pulse { animation: pulseRing 1.1s ease-in-out infinite; }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.9; }
+    }
     .duo-btn {
       box-shadow: 0 4px 0 rgba(0,0,0,0.16);
       transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
@@ -87,12 +99,13 @@
         <div class="flex items-center gap-1 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-bold" title="累積經驗值">
           <span>⭐</span><span id="xpTop">0</span>
         </div>
+        <button id="audioSettingsBtn" class="px-2.5 h-8 rounded-full border border-amber-200 bg-amber-50 text-amber-800 flex items-center gap-1 text-xs font-bold hover:bg-amber-100 transition" title="語音設定與備份"><span>🎧</span><span class="hidden sm:inline">語音設定</span></button>
         <button id="soundToggleBtn" class="w-8 h-8 rounded-full border border-stone-200 flex items-center justify-center text-sm hover:bg-stone-100 transition" title="開關音效">🔊</button>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="max-w-5xl mx-auto px-3 pb-2 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+    <nav class="hidden sm:flex max-w-5xl mx-auto px-3 pb-2 items-center gap-1.5 overflow-x-auto hide-scrollbar">
       <button data-tab="path" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-pilgrim text-white">🗺️ 每日路徑</button>
       <button data-tab="games" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition text-stone-600 hover:bg-stone-100">🎮 互動遊戲</button>
       <button data-tab="quiz" class="nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition text-stone-600 hover:bg-stone-100">📝 階段測驗</button>
@@ -101,7 +114,7 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-16">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-5 pb-28 sm:pb-16">
 
     <!-- ================= TAB: PATH ================= -->
     <section id="tab-path" class="space-y-6">
@@ -291,6 +304,87 @@
 
       <!-- Modal Footer -->
       <div id="modalFooter" class="px-5 py-4 border-t border-stone-100 bg-cream/60 flex items-center justify-between gap-3"></div>
+    </div>
+  </div>
+
+
+  <!-- Mobile Bottom Navigation Bar (Thumb-friendly) -->
+  <nav id="mobileBottomNav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-stone-200/90 safe-bottom shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-4 h-14 px-1">
+      <button data-tab="path" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-pilgrim font-bold text-[10px]">
+        <span class="text-lg leading-none">🗺️</span><span>每日路徑</span>
+      </button>
+      <button data-tab="games" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-stone-500 font-semibold text-[10px]">
+        <span class="text-lg leading-none">🎮</span><span>互動遊戲</span>
+      </button>
+      <button data-tab="quiz" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-stone-500 font-semibold text-[10px]">
+        <span class="text-lg leading-none">📝</span><span>階段測驗</span>
+      </button>
+      <button data-tab="phrasebook" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-stone-500 font-semibold text-[10px]">
+        <span class="text-lg leading-none">📖</span><span>急救手冊</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Floating Speaking Status Pill -->
+  <div id="speakingPill" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[65] bg-ambercamino text-white text-xs font-extrabold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 speaking-pulse pointer-events-none">
+    <span>🔊</span><span id="speakingPillText">播放中...</span>
+  </div>
+
+  <!-- Audio Settings & Progress Backup Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden card-shadow animate-pop max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-sand/70 border-b border-stone-200 flex items-center justify-between">
+        <div class="font-extrabold text-base text-ink flex items-center gap-2"><span>🎧</span><span>手機發音與進度設定</span></div>
+        <button id="settingsCloseBtn" class="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-sm font-bold text-stone-500 hover:text-ink">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Voice Selection -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="voiceSelect" class="text-xs font-extrabold text-ink uppercase tracking-wide">西班牙文發音人聲</label>
+            <span id="voiceStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">偵測中…</span>
+          </div>
+          <select id="voiceSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-stone-200 text-sm font-medium bg-white focus:outline-none focus:border-pilgrim">
+            <option value="">自動選擇西班牙文 (es-ES)</option>
+          </select>
+          <div class="space-y-1.5 pt-1">
+            <label class="text-xs font-extrabold text-ink uppercase tracking-wide">預設朗讀速度</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-rate="0.65" class="rate-opt py-2 rounded-xl border-2 border-stone-200 text-xs font-bold text-stone-600 hover:border-pilgrim transition">🐢 0.65x 慢</button>
+              <button data-rate="0.85" class="rate-opt py-2 rounded-xl border-2 border-pilgrim bg-emerald-50 text-xs font-bold text-pilgrim transition">👌 0.85x 清晰</button>
+              <button data-rate="1.0" class="rate-opt py-2 rounded-xl border-2 border-stone-200 text-xs font-bold text-stone-600 hover:border-pilgrim transition">⚡ 1.0x 原速</button>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="testBeepBtn" class="duo-btn duo-btn-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold shrink-0">🔔 測喇叭</button>
+            <button id="testVoiceBtn" class="flex-1 duo-btn duo-btn-amber py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2">
+              <span>🔊</span><span>即刻試聽「¡Buen Camino!」</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- iPhone / Android Troubleshooting -->
+        <div class="bg-cream border border-stone-200 rounded-2xl p-3.5 space-y-1.5 text-xs text-stone-700 leading-relaxed">
+          <div class="font-extrabold text-ink">📱 手機聽唔到聲點算？</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>iPhone</strong>：檢查機側「靜音掣」有無開啟（切到有聲模式），並調高媒體音量。</li>
+            <li>用 <strong>Safari</strong>（iPhone）或 <strong>Chrome</strong>（Android）開啟網址最穩定，加入主畫面後可當 App 使用。</li>
+            <li>如仍無聲：iPhone 可到「設定 → 輔助使用 → 朗讀內容 → 聲音 → 西班牙文」下載一組語音。</li>
+          </ul>
+        </div>
+
+        <!-- Progress Export / Import -->
+        <div class="space-y-2 pt-1 border-t border-stone-100">
+          <div class="text-xs font-extrabold text-ink uppercase tracking-wide pt-2">💾 MacBook ↔ 手機進度搬移</div>
+          <p class="text-[11px] text-stone-500">學習紀錄儲存在本機瀏覽器，你可以隨時複製備份碼貼到另一部裝置繼續打卡。</p>
+          <div class="flex gap-2">
+            <button id="exportProgressBtn" class="flex-1 duo-btn duo-btn-white py-2 rounded-xl text-xs font-bold">📋 複製進度碼</button>
+            <button id="importProgressBtn" class="flex-1 duo-btn duo-btn-green py-2 rounded-xl text-xs font-bold">📥 匯入進度碼</button>
+          </div>
+          <textarea id="progressCodeArea" rows="2" placeholder="貼上備份碼後按「匯入進度碼」..." class="w-full px-3 py-2 rounded-xl border-2 border-stone-200 text-xs font-mono focus:outline-none focus:border-pilgrim"></textarea>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -692,7 +786,9 @@
       lastStudyDate: '',
       favorites: {},     // { "1": true, ... }
       quizBest: {},      // { "unit1": 90, "final": 80 }
-      soundOn: true
+      soundOn: true,
+      preferredVoice: '',
+      speechRate: 0.85
     };
 
     try {
@@ -755,25 +851,139 @@
       } catch (e) {}
     }
 
+    let availableVoices = [];
+    let audioUnlocked = false;
+    let speakingPillTimer = null;
+
+    function refreshVoices() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        const list = window.speechSynthesis.getVoices() || [];
+        availableVoices = list;
+        const esVoices = list.filter(v => (v.lang || '').toLowerCase().startsWith('es'));
+        const badge = document.getElementById('voiceStatusBadge');
+        const sel = document.getElementById('voiceSelect');
+        if (badge) {
+          if (esVoices.length > 0) {
+            badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            badge.textContent = `已找到 ${esVoices.length} 把西文語音`;
+          } else {
+            badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            badge.textContent = '使用系統預設西文';
+          }
+        }
+        if (sel) {
+          const prev = state.preferredVoice || '';
+          const opts = ['<option value="">自動選擇西班牙文 (es-ES)</option>'];
+          esVoices.forEach(v => {
+            const val = `${v.name}||${v.lang}`;
+            opts.push(`<option value="${val.replace(/"/g, '&quot;')}">${v.name} (${v.lang})</option>`);
+          });
+          sel.innerHTML = opts.join('');
+          if (prev && esVoices.some(v => `${v.name}||${v.lang}` === prev)) {
+            sel.value = prev;
+          }
+        }
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      refreshVoices();
+      if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+    }
+
+    // Unlock audio engine on first touch/click (essential for iOS Safari / Mobile Chrome)
+    function unlockMobileAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if ('speechSynthesis' in window) {
+          refreshVoices();
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('pointerdown', unlockMobileAudio, { passive: true, once: true });
+
+    function showSpeakingPill(text) {
+      const pill = document.getElementById('speakingPill');
+      const label = document.getElementById('speakingPillText');
+      if (!pill || !label) return;
+      label.textContent = `朗讀中：${text.slice(0, 22)}${text.length > 22 ? '…' : ''}`;
+      pill.classList.remove('hidden');
+      clearTimeout(speakingPillTimer);
+      speakingPillTimer = setTimeout(() => pill.classList.add('hidden'), 6000);
+    }
+
+    function hideSpeakingPill() {
+      const pill = document.getElementById('speakingPill');
+      if (pill) pill.classList.add('hidden');
+      clearTimeout(speakingPillTimer);
+    }
+
     function speakSpanish(text, slow = false) {
+      unlockMobileAudio();
       if (!state.soundOn) {
         showToast('🔇 音效已靜音，點右上角喇叭開啟');
         return;
       }
       if (!('speechSynthesis' in window)) {
-        showToast('此瀏覽器不支援即時語音朗讀');
+        showToast('此瀏覽器不支援語音朗讀，請用 Safari 或 Chrome 開啟');
         return;
       }
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'es-ES';
-        u.rate = slow ? 0.68 : 0.92;
-        const voices = window.speechSynthesis.getVoices();
-        const esVoice = voices.find(v => v.lang.startsWith('es-ES')) || voices.find(v => v.lang.startsWith('es'));
-        if (esVoice) u.voice = esVoice;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
+        const synth = window.speechSynthesis;
+        const doSpeak = () => {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'es-ES';
+          const baseRate = Number(state.speechRate) || 0.85;
+          u.rate = slow ? Math.max(0.55, baseRate - 0.22) : baseRate;
+          u.pitch = 1.0;
+          u.volume = 1.0;
+
+          if (!availableVoices.length) availableVoices = synth.getVoices() || [];
+          let chosen = null;
+          if (state.preferredVoice) {
+            chosen = availableVoices.find(v => `${v.name}||${v.lang}` === state.preferredVoice);
+          }
+          if (!chosen) {
+            chosen = availableVoices.find(v => (v.lang || '').toLowerCase() === 'es-es')
+                  || availableVoices.find(v => (v.lang || '').toLowerCase().startsWith('es-es'))
+                  || availableVoices.find(v => (v.lang || '').toLowerCase().startsWith('es'));
+          }
+          if (chosen) {
+            u.voice = chosen;
+            u.lang = chosen.lang || 'es-ES';
+          }
+          u.onstart = () => showSpeakingPill(text);
+          u.onend = hideSpeakingPill;
+          u.onerror = (ev) => {
+            hideSpeakingPill();
+            if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+            showToast('未能播放語音，請檢查靜音掣或於 🎧 設定揀選西班牙文人聲');
+          };
+          // Keep reference alive so mobile Safari does not garbage-collect the utterance
+          window.__lastUtterance = u;
+          showSpeakingPill(text);
+          synth.speak(u);
+        };
+
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(doSpeak, 80);
+        } else {
+          doSpeak();
+        }
+      } catch (e) {
+        hideSpeakingPill();
+        showToast('未能播放語音，請用 Safari / Chrome 開啟');
+      }
     }
 
     let toastTimer = null;
@@ -862,6 +1072,13 @@
           ? 'nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition bg-pilgrim text-white'
           : 'nav-tab px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition text-stone-600 hover:bg-stone-100';
       });
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-pilgrim font-extrabold text-[10px]'
+          : 'mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-stone-500 font-semibold text-[10px]';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tabName === 'games' && !activeGameMode) startGame('mc');
       if (tabName === 'quiz') renderQuizHub();
       if (tabName === 'phrasebook') renderPhrasebook();
@@ -1654,6 +1871,104 @@
       state.soundOn = !state.soundOn;
       saveState(); updateStatsUI();
       showToast(state.soundOn ? '🔊 音效已開啟' : '🔇 音效已靜音');
+    });
+
+
+    document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function syncRateButtons() {
+      const r = Number(state.speechRate) || 0.85;
+      document.querySelectorAll('.rate-opt').forEach(btn => {
+        const active = Math.abs(Number(btn.dataset.rate) - r) < 0.01;
+        btn.className = active
+          ? 'rate-opt py-2 rounded-xl border-2 border-pilgrim bg-emerald-50 text-xs font-bold text-pilgrim transition'
+          : 'rate-opt py-2 rounded-xl border-2 border-stone-200 text-xs font-bold text-stone-600 hover:border-pilgrim transition';
+      });
+    }
+
+    document.getElementById('audioSettingsBtn').addEventListener('click', () => {
+      refreshVoices();
+      syncRateButtons();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    document.getElementById('settingsCloseBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('settingsModal').addEventListener('click', e => {
+      if (e.target.id === 'settingsModal') document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('voiceSelect').addEventListener('change', e => {
+      state.preferredVoice = e.target.value;
+      saveState();
+      speakSpanish('¡Hola! ¡Buen Camino!', false);
+    });
+    document.querySelectorAll('.rate-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.speechRate = Number(btn.dataset.rate);
+        saveState();
+        syncRateButtons();
+        speakSpanish('¡Buen Camino!', false);
+      });
+    });
+    document.getElementById('testBeepBtn').addEventListener('click', () => {
+      unlockMobileAudio();
+      playTone('win');
+      showToast('🔔 如果聽到叮咚聲，代表喇叭正常，冇聲就係西文語音設定問題！');
+    });
+    document.getElementById('testVoiceBtn').addEventListener('click', () => {
+      speakSpanish('¡Hola! ¡Buen Camino! ¿Tiene una cama libre?', false);
+    });
+
+    // Export / Import progress code (safe fallback for clipboard)
+    document.getElementById('exportProgressBtn').addEventListener('click', () => {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
+        completed: state.completed,
+        xp: state.xp,
+        streak: state.streak,
+        lastStudyDate: state.lastStudyDate,
+        favorites: state.favorites,
+        quizBest: state.quizBest
+      }))));
+      const area = document.getElementById('progressCodeArea');
+      area.value = payload;
+      area.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(() => showToast('✅ 已複製進度備份碼！')).catch(() => {
+            document.execCommand('copy');
+            showToast('✅ 已複製進度備份碼！');
+          });
+        } else {
+          document.execCommand('copy');
+          showToast('✅ 已複製進度備份碼！');
+        }
+      } catch (e) {
+        showToast('已產生進度碼，請手動複製上面文字');
+      }
+    });
+
+    document.getElementById('importProgressBtn').addEventListener('click', () => {
+      const raw = document.getElementById('progressCodeArea').value.trim();
+      if (!raw) { showToast('請先貼上進度備份碼'); return; }
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (typeof parsed !== 'object' || !parsed) throw new Error('bad');
+        state.completed = parsed.completed || {};
+        state.xp = Number(parsed.xp) || 0;
+        state.streak = Number(parsed.streak) || 0;
+        state.lastStudyDate = parsed.lastStudyDate || '';
+        state.favorites = parsed.favorites || {};
+        state.quizBest = parsed.quizBest || {};
+        saveState();
+        updateStatsUI();
+        renderPath(currentUnitFilter);
+        renderPhrasebook();
+        showToast('🎉 已成功匯入學習進度！');
+      } catch (e) {
+        showToast('進度碼格式不正確，請重新複製貼上');
+      }
     });
 
     // Initial Boot
